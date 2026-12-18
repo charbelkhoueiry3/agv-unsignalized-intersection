@@ -1,10 +1,9 @@
 # Learning-Based Decision-Making for an AGV at Unsignalized Intersections
 
-VIP 301A Context-Aware AGV, American University of Beirut, Fall 2026.
-Author: Charbel Khoueiry. Advisor: Dr. Naseem Daher.
+Charbel Khoueiry, American University of Beirut, Fall 2026.
 
-**Project page (videos, results):** https://charbelkhoueiry3.github.io/agv-unsignalized-intersection/
-**Final report:** [`docs/assets/report.pdf`](docs/assets/report.pdf)
+- **Project page (videos, results):** https://charbelkhoueiry3.github.io/agv-unsignalized-intersection/
+- **Final report:** [`docs/assets/report.pdf`](docs/assets/report.pdf)
 
 ## Summary
 An autonomous vehicle must turn left at an unsignalized intersection with dense, mixed, partly rule-breaking traffic.
