@@ -1,0 +1,6 @@
+policy                            run folder                       steps[M]  limit episodes  crash%  arrived%  timeout%   +- left out
+blind (always go) [traffic x5]    blind                                 0.0    20s      500    75.0      25.0       0.0  3.8        0
+
+none 127M [traffic x5]            ckpt/none_f5_C15_s0/eval_127M       127.2    20s      500    75.2       9.8      15.0  3.8        0
+
++- = 95% margin on the crash %. 'left out' = episodes where the simulator itself failed.

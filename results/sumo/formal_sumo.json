@@ -1,0 +1,182 @@
+[
+ [
+  "always_go",
+  "light",
+  {
+   "arrived": 159,
+   "crash": 41,
+   "timeout": 0
+  },
+  9.95723270440251
+ ],
+ [
+  "cautious",
+  "light",
+  {
+   "arrived": 58,
+   "crash": 0,
+   "timeout": 142
+  },
+  16.46896551724135
+ ],
+ [
+  "dqn",
+  "light",
+  {
+   "arrived": 174,
+   "crash": 25,
+   "timeout": 1
+  },
+  11.718390804597693
+ ],
+ [
+  "ppo",
+  "light",
+  {
+   "arrived": 163,
+   "crash": 35,
+   "timeout": 2
+  },
+  14.683435582822067
+ ],
+ [
+  "ppo_att",
+  "light",
+  {
+   "arrived": 194,
+   "crash": 5,
+   "timeout": 1
+  },
+  12.6762886597938
+ ],
+ [
+  "ppo_att_safe",
+  "light",
+  {
+   "arrived": 114,
+   "crash": 17,
+   "timeout": 69
+  },
+  23.445614035087672
+ ],
+ [
+  "always_go",
+  "normal",
+  {
+   "arrived": 114,
+   "crash": 86,
+   "timeout": 0
+  },
+  9.912280701754382
+ ],
+ [
+  "cautious",
+  "normal",
+  {
+   "arrived": 7,
+   "crash": 8,
+   "timeout": 185
+  },
+  17.542857142857113
+ ],
+ [
+  "dqn",
+  "normal",
+  {
+   "arrived": 156,
+   "crash": 34,
+   "timeout": 10
+  },
+  11.5576923076923
+ ],
+ [
+  "ppo",
+  "normal",
+  {
+   "arrived": 144,
+   "crash": 43,
+   "timeout": 13
+  },
+  16.64027777777775
+ ],
+ [
+  "ppo_att",
+  "normal",
+  {
+   "arrived": 176,
+   "crash": 8,
+   "timeout": 16
+  },
+  12.465909090909078
+ ],
+ [
+  "ppo_att_safe",
+  "normal",
+  {
+   "arrived": 64,
+   "crash": 18,
+   "timeout": 118
+  },
+  25.58749999999994
+ ],
+ [
+  "always_go",
+  "dense",
+  {
+   "arrived": 109,
+   "crash": 91,
+   "timeout": 0
+  },
+  9.98532110091743
+ ],
+ [
+  "cautious",
+  "dense",
+  {
+   "arrived": 1,
+   "crash": 9,
+   "timeout": 190
+  },
+  25.59999999999994
+ ],
+ [
+  "dqn",
+  "dense",
+  {
+   "arrived": 153,
+   "crash": 27,
+   "timeout": 20
+  },
+  11.396078431372539
+ ],
+ [
+  "ppo",
+  "dense",
+  {
+   "arrived": 142,
+   "crash": 40,
+   "timeout": 18
+  },
+  15.899999999999975
+ ],
+ [
+  "ppo_att",
+  "dense",
+  {
+   "arrived": 178,
+   "crash": 2,
+   "timeout": 20
+  },
+  12.762921348314592
+ ],
+ [
+  "ppo_att_safe",
+  "dense",
+  {
+   "arrived": 61,
+   "crash": 14,
+   "timeout": 125
+  },
+  26.009836065573715
+ ]
+]

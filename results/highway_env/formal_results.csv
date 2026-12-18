@@ -1,0 +1,3 @@
+policy,run,steps_M,limit_s,episodes,crash_pct,arrived_pct,timeout_pct,ci95_crash,left_out
+blind (always go) [traffic x5],blind,0.0,20.0,500,75.0,25.0,0.0,3.8,0
+none 127M [traffic x5],ckpt/none_f5_C15_s0/eval_127M,127.2,20.0,500,75.2,9.8,15.0,3.8,0

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning-Based Decision-Making for an AGV at Unsignalized Intersections</title>
+<style>
+  :root { --ink:#1d1d1f; --muted:#5f6368; --line:#e3e3e3; --accent:#b3261e; --bg:#fafafa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:#fff; line-height:1.6; }
+  header { border-bottom:1px solid var(--line); background:var(--bg); }
+  .wrap { max-width:960px; margin:0 auto; padding:0 24px; }
+  header .wrap { padding-top:48px; padding-bottom:32px; }
+  h1 { font-size:2rem; line-height:1.25; margin:0 0 8px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .links a { display:inline-block; margin:0 8px 8px 0; padding:8px 14px; border:1px solid var(--ink); border-radius:6px; color:var(--ink); text-decoration:none; font-size:.9rem; }
+  .links a.primary { background:var(--ink); color:#fff; }
+  nav { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--line); z-index:2; }
+  nav .wrap { display:flex; gap:20px; overflow-x:auto; padding-top:10px; padding-bottom:10px; font-size:.9rem; }
+  nav a { color:var(--muted); text-decoration:none; white-space:nowrap; }
+  nav a:hover { color:var(--ink); }
+  section { padding:40px 0; border-bottom:1px solid var(--line); }
+  h2 { font-size:1.35rem; margin:0 0 16px; }
+  h3 { font-size:1.05rem; margin:24px 0 8px; }
+  figure { margin:20px 0; }
+  figure img, figure video { width:100%; border:1px solid var(--line); border-radius:6px; display:block; }
+  figcaption { color:var(--muted); font-size:.85rem; margin-top:6px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px; align-items:start; }
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .step { border:1px solid var(--line); border-radius:6px; padding:14px; }
+  .step b { display:block; margin-bottom:4px; }
+  .step span { color:var(--muted); font-size:.9rem; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; font-variant-numeric:tabular-nums; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  thead th { border-bottom:2px solid var(--ink); }
+  tr.best td { font-weight:600; background:#f3f8f3; }
+  .kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin:8px 0 4px; }
+  .kpi div { border:1px solid var(--line); border-radius:6px; padding:12px 14px; }
+  .kpi strong { display:block; font-size:1.5rem; }
+  .kpi span { color:var(--muted); font-size:.85rem; }
+  ul { padding-left:20px; }
+  footer { color:var(--muted); font-size:.85rem; padding:32px 0 48px; }
+  code { background:#f1f1f1; padding:1px 5px; border-radius:4px; font-size:.88em; }
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <h1>Learning-Based Decision-Making for an Autonomous Ground Vehicle at Unsignalized Intersections</h1>
+  <p class="sub">Charbel Khoueiry &middot; VIP 301A Context-Aware AGV &middot; American University of Beirut &middot; Advisor: Dr. Naseem Daher &middot; Fall 2026</p>
+  <div class="links">
+    <a class="primary" href="assets/report.pdf">Final report (PDF)</a>
+    <a href="https://github.com/charbelkhoueiry3/agv-unsignalized-intersection">Code (GitHub)</a>
+    <a href="#results">Results</a>
+    <a href="#videos">Videos</a>
+  </div>
+</div></header>
+
+<nav><div class="wrap">
+  <a href="#problem">Problem</a><a href="#approach">Approach</a><a href="#highway">Phase 1: highway-env</a>
+  <a href="#sumo">Phase 2: SUMO</a><a href="#results">Results</a><a href="#videos">Videos</a><a href="#next">Next steps</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="problem">
+  <h2>Problem</h2>
+  <p>Many intersections on Lebanese roads have no traffic lights and no clear priority. An autonomous vehicle
+  must decide when to <b>go</b>, <b>wait</b>, or <b>creep forward</b>, without knowing what the other drivers
+  intend. Going too early causes crashes; waiting too long blocks the vehicle forever.</p>
+</section>
+
+<section id="approach">
+  <h2>Approach</h2>
+  <p>The work follows how the literature evolved:</p>
+  <div class="steps">
+    <div class="step"><b>1. Rules</b><span>Gap-acceptance rules. Rigid; freeze in dense traffic.</span></div>
+    <div class="step"><b>2. POMDPs</b><span>Belief over hidden intentions. Too expensive with many vehicles.</span></div>
+    <div class="step"><b>3. Deep RL</b><span>Learn a policy from observations by trial and error in simulation.</span></div>
+  </div>
+  <p>Deep RL was applied in two simulators: <b>DQN</b> in highway-env, then <b>DQN and PPO</b> in SUMO.</p>
+</section>
+
+<section id="highway">
+  <h2>Phase 1: DQN in highway-env</h2>
+  <figure><img src="assets/hw_frames.png" alt="highway-env intersection">
+    <figcaption>highway-env intersection. The ego vehicle (green) turns left across traffic (blue).</figcaption></figure>
+  <ul>
+    <li>4 DQN agents (default, TTC, progress, TTC + progress rewards), 141M steps each.</li>
+    <li>Fixed test of 500 episodes: best agent cut crashes from 43% (always-go) to 19%.</li>
+    <li>A rule-based safety shield halved crashes; a failure diagnosis found 81% of failures were the ego's fault.</li>
+    <li>In dense traffic the advantage disappeared, and the simulator's traffic model limited progress.</li>
+  </ul>
+  <figure><img src="assets/hw_curves.png" alt="highway-env learning curves">
+    <figcaption>Learning curves of the 4 DQN agents. Diamonds: formal 500-episode tests.</figcaption></figure>
+</section>
+
+<section id="sumo">
+  <h2>Phase 2: SUMO</h2>
+  <div class="grid2">
+    <figure><img src="assets/sumo_gui.png" alt="SUMO intersection">
+      <figcaption>SUMO intersection. Ego (red) turns left across the priority road. Cars blue, trucks gray, buses purple, motorcycles orange.</figcaption></figure>
+    <div>
+      <h3>Environment</h3>
+      <ul>
+        <li>Dense, mixed traffic: cars, motorcycles, trucks, buses.</li>
+        <li>Informal drivers: some ignore right of way.</li>
+        <li>Trained across densities from light to very dense.</li>
+        <li>5 speeds: stop, creep, slow, medium, fast. 5 Hz, 30 s.</li>
+      </ul>
+      <h3>Agents</h3>
+      <ul>
+        <li>DQN (Double + Dueling)</li>
+        <li>PPO</li>
+        <li>PPO + ego-attention</li>
+        <li>PPO + attention + Lagrangian safety</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <div class="kpi">
+    <div><strong>2.5%</strong><span>crash rate, PPO + attention</span></div>
+    <div><strong>91.3%</strong><span>arrivals, PPO + attention</span></div>
+    <div><strong>36.3%</strong><span>crash rate, always-go baseline</span></div>
+  </div>
+  <h3>Formal test: 200 fixed episodes per traffic level &middot; crash / arrived / timeout (%)</h3>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>Policy</th><th>Light traffic</th><th>Normal traffic</th><th>Dense traffic</th><th>Average</th></tr></thead>
+    <tbody>
+      <tr><td>Always-go</td><td>20.5 / 79.5 / 0</td><td>43 / 57 / 0</td><td>45.5 / 54.5 / 0</td><td>36.3 / 63.7 / 0</td></tr>
+      <tr><td>Cautious rule</td><td>0 / 29 / 71</td><td>4 / 3.5 / 92.5</td><td>4.5 / 0.5 / 95</td><td>2.8 / 11 / 86.2</td></tr>
+      <tr><td>DQN (Double + Dueling)</td><td>12.5 / 87 / 0.5</td><td>17 / 78 / 5</td><td>13.5 / 76.5 / 10</td><td>14.3 / 80.5 / 5.2</td></tr>
+      <tr><td>PPO</td><td>17.5 / 81.5 / 1</td><td>21.5 / 72 / 6.5</td><td>20 / 71 / 9</td><td>19.7 / 74.8 / 5.5</td></tr>
+      <tr class="best"><td>PPO + attention</td><td>2.5 / 97 / 0.5</td><td>4 / 88 / 8</td><td>1 / 89 / 10</td><td>2.5 / 91.3 / 6.2</td></tr>
+      <tr><td>PPO + attention + safe</td><td>8.5 / 57 / 34.5</td><td>9 / 32 / 59</td><td>7 / 30.5 / 62.5</td><td>8.2 / 39.8 / 52</td></tr>
+    </tbody>
+  </table></div>
+  <figure><img src="assets/sumo_curves.png" alt="SUMO training curves">
+    <figcaption>Training curves of the 4 SUMO agents.</figcaption></figure>
+  <div class="grid2">
+    <figure><img src="assets/sumo_attention.png" alt="attention weights">
+      <figcaption>Attention: just before the junction, 98% of the attention goes to 3 vehicles.</figcaption></figure>
+    <figure><img src="assets/lambda.png" alt="Lagrangian oscillation">
+      <figcaption>Safe RL: the multiplier &lambda; oscillates between freezing and crashing.</figcaption></figure>
+  </div>
+</section>
+
+<section id="videos">
+  <h2>Videos</h2>
+  <h3>SUMO: PPO + attention, dense traffic</h3>
+  <figure><video src="assets/sumo_attention_dense.mp4" controls loop muted playsinline></video>
+    <figcaption>The ego vehicle (red) crosses dense traffic with a left turn. Real time.</figcaption></figure>
+  <h3>highway-env: DQN test episodes</h3>
+  <div class="grid">
+    <figure><video src="assets/hw_arrived.mp4" controls loop muted playsinline></video><figcaption>Arrived</figcaption></figure>
+    <figure><video src="assets/hw_crash.mp4" controls loop muted playsinline></video><figcaption>Crash</figcaption></figure>
+    <figure><video src="assets/hw_timeout.mp4" controls loop muted playsinline></video><figcaption>Timeout (frozen)</figcaption></figure>
+  </div>
+</section>
+
+<section id="next">
+  <h2>Next steps</h2>
+  <ul>
+    <li><b>Occlusion and creeping:</b> buildings that hide vehicles, so creeping becomes a way to see.</li>
+    <li><b>Memory:</b> recurrent PPO (LSTM).</li>
+    <li><b>Safe RL, revisited:</b> slower multiplier updates or an action filter.</li>
+    <li><b>RL + MPC:</b> RL decides when to go; MPC drives with safety constraints.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer><div class="wrap">Charbel Khoueiry &middot; American University of Beirut &middot; VIP 301A, Fall 2026</div></footer>
+</body>
+</html>
