@@ -40,6 +40,7 @@ EGO_FEAT = 5
 EGO_START = 45.0            # ego starts 55 m before the junction
 GOAL = 25.0                 # arrived = 25 m into the exit road
 R_ARRIVE, R_CRASH, R_WAIT, R_SPEED = 5.0, -15.0, -0.1, 0.1   # per event / per second
+NEAR_TTC, NEAR_GAP, HARD_BRAKE = 1.5, 2.5, -4.5   # near-miss: predicted gap < 2.5 m within 1.5 s; hard braking < -4.5 m/s^2
 FLOW_MAJOR, FLOW_MINOR = 0.20, 0.10   # vehicles per second per arm at density 1
 CRASH_LIMIT, LAM_LR, LAM_MAX = 0.05, 0.5, 50.0   # safe RL: target crash rate, multiplier step, cap
 
@@ -102,10 +103,11 @@ def build_network(density=1.0):
 class SumoIntersection(gym.Env):
     metadata = {"render_modes": []}
 
-    def __init__(self, density=1.0, seed=0, warmup=30.0, gui=False):
+    def __init__(self, density=1.0, seed=0, warmup=30.0, gui=False, courtesy=0.0):
         super().__init__()
         self.net, self.rou = build_network(density)
         self.base_seed, self.warmup, self.gui = seed, warmup, gui
+        self.courtesy = courtesy   # penalty per second while the ego forces another car to brake hard (0 = off)
         self.action_space = spaces.Discrete(len(SPEEDS))
         self.observation_space = spaces.Box(-1.5, 1.5, (N_OBS * FEAT + EGO_FEAT,), np.float32)
         self.t = None
@@ -198,8 +200,39 @@ class SumoIntersection(gym.Env):
         trunc = not term and self.t >= DURATION - 1e-6
         if trunc:
             outcome = "timeout"
+        near, forced = self._interaction() if alive else (False, False)
+        if forced and self.courtesy:
+            r -= self.courtesy * DT
         obs = self._obs() if alive else np.zeros(self.observation_space.shape, np.float32)
-        return obs, float(r), term, trunc, {"outcome": outcome, "speed": v}
+        return obs, float(r), term, trunc, {"outcome": outcome, "speed": v, "near_miss": near, "forced_brake": forced}
+
+    def _interaction(self):
+        """near-miss: at constant velocities, another vehicle would come within NEAR_GAP in the next NEAR_TTC s;
+        forced brake: a vehicle within 25 m that is approaching the ego and braking harder than HARD_BRAKE."""
+        T = self.T
+        ex, ey = T.vehicle.getPosition(self.ego)
+        eh = math.radians(90.0 - T.vehicle.getAngle(self.ego)); ev = T.vehicle.getSpeed(self.ego)
+        evx, evy = ev * math.cos(eh), ev * math.sin(eh)
+        near = forced = False
+        for vid in T.vehicle.getIDList():
+            if vid == self.ego:
+                continue
+            x, y = T.vehicle.getPosition(vid)
+            dx, dy = x - ex, y - ey
+            d = math.hypot(dx, dy)
+            if d > 25.0:
+                continue
+            h = math.radians(90.0 - T.vehicle.getAngle(vid)); sp = T.vehicle.getSpeed(vid)
+            rvx, rvy = sp * math.cos(h) - evx, sp * math.sin(h) - evy
+            closing = -(dx * rvx + dy * rvy) / max(d, 1e-6)          # > 0 when the gap shrinks
+            v2 = rvx * rvx + rvy * rvy
+            if v2 > 1e-6:                                            # constant-velocity closest approach
+                tc = -(dx * rvx + dy * rvy) / v2
+                if 0.0 < tc < NEAR_TTC and math.hypot(dx + rvx * tc, dy + rvy * tc) < NEAR_GAP:
+                    near = True
+            if closing > 0 and T.vehicle.getAcceleration(vid) < HARD_BRAKE:
+                forced = True
+        return near, forced
 
     def _obs(self):
         T = self.T
@@ -248,19 +281,19 @@ class SumoIntersection(gym.Env):
 
 class EnvFn:
     """Picklable constructor for SubprocVecEnv workers."""
-    def __init__(self, density, seed):
-        self.density, self.seed = density, seed
+    def __init__(self, density, seed, courtesy=0.0):
+        self.density, self.seed, self.courtesy = density, seed, courtesy
 
     def __call__(self):
         from stable_baselines3.common.monitor import Monitor
-        return Monitor(SumoIntersection(self.density, self.seed), info_keywords=("outcome",))
+        return Monitor(SumoIntersection(self.density, self.seed, courtesy=self.courtesy), info_keywords=("outcome",))
 
 
-def make_vec(n, density, seed0=0, stack=4, density_max=None):
+def make_vec(n, density, seed0=0, stack=4, density_max=None, courtesy=0.0):
     """density_max set: workers spread evenly from density to density_max (light to very dense traffic)."""
     from stable_baselines3.common.vec_env import SubprocVecEnv, DummyVecEnv, VecFrameStack
     ds = np.linspace(density, density_max, n) if density_max and n > 1 else [density] * n
-    fns = [EnvFn(round(float(d), 2), seed0 + i) for i, d in enumerate(ds)]
+    fns = [EnvFn(round(float(d), 2), seed0 + i, courtesy) for i, d in enumerate(ds)]
     venv = SubprocVecEnv(fns) if n > 1 else DummyVecEnv(fns)
     return VecFrameStack(venv, stack) if stack > 1 else venv
 
@@ -496,7 +529,7 @@ def run(args):
     seed0 = {"dqn": 1000, "ppo": 2000, "ppo_att": 3000, "ppo_att_safe": 4000}[args.algo]
     stack = 1 if args.algo.startswith("ppo_att") else 4      # attention reads one frame (velocities are in the features)
     venv = make_vec(args.n_envs, args.density, seed0 + int(time.time()) % 997 * 100, stack=stack,
-                    density_max=args.density_max)
+                    density_max=args.density_max, courtesy=args.courtesy)
     ck = folder / "ckpt" / "latest.zip"
     DoubleDQN, DuelingPolicy = dqn_classes()
     if ck.exists():
@@ -599,6 +632,7 @@ def main():
     r.add_argument("--threads", type=int, default=2)
     r.add_argument("--ckpt-min", type=float, default=30)
     r.add_argument("--utd", type=float, default=0.25, help="DQN gradient steps per env step")
+    r.add_argument("--courtesy", type=float, default=0.0, help="penalty per second for forcing another car to brake hard")
     sub.add_parser("status")
     a = p.parse_args()
     {"check": check, "run": run, "status": status}[a.cmd](a)
