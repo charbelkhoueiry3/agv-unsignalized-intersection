@@ -1,0 +1,13 @@
+stable-baselines3==2.9.2
+gymnasium==1.4.0
+highway-env==1.12.1
+torch>=2.3
+numpy
+pandas
+matplotlib
+imageio
+imageio-ffmpeg
+eclipse-sumo==1.29.0
+libsumo==1.29.0
+traci==1.29.0
+sumolib==1.29.0
