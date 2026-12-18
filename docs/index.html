@@ -49,12 +49,10 @@
 
 <header><div class="wrap">
   <h1>Learning-Based Decision-Making for an Autonomous Ground Vehicle at Unsignalized Intersections</h1>
-  <p class="sub">Charbel Khoueiry &middot; VIP 301A Context-Aware AGV &middot; American University of Beirut &middot; Advisor: Dr. Naseem Daher &middot; Fall 2026</p>
+  <p class="sub">Charbel Khoueiry &middot; American University of Beirut &middot; Advisor: Dr. Naseem Daher &middot; Fall 2026</p>
   <div class="links">
     <a class="primary" href="assets/report.pdf">Final report (PDF)</a>
     <a href="https://github.com/charbelkhoueiry3/agv-unsignalized-intersection">Code (GitHub)</a>
-    <a href="#results">Results</a>
-    <a href="#videos">Videos</a>
   </div>
 </div></header>
 
@@ -76,8 +74,8 @@
   <h2>Approach</h2>
   <p>The work follows how the literature evolved:</p>
   <div class="steps">
-    <div class="step"><b>1. Rules</b><span>Gap-acceptance rules. Rigid; freeze in dense traffic.</span></div>
-    <div class="step"><b>2. POMDPs</b><span>Belief over hidden intentions. Too expensive with many vehicles.</span></div>
+    <div class="step"><b>1. Deterministic rules</b><span>Gap-acceptance rules. Rigid; freeze in dense traffic.</span></div>
+    <div class="step"><b>2. POMDPs</b><span>Belief over hidden intentions. Exact solution is PSPACE-hard: intractable with many vehicles.</span></div>
     <div class="step"><b>3. Deep RL</b><span>Learn a policy from observations by trial and error in simulation.</span></div>
   </div>
   <p>Deep RL was applied in two simulators: <b>DQN</b> in highway-env, then <b>DQN and PPO</b> in SUMO.</p>
@@ -175,6 +173,6 @@
 
 </main>
 
-<footer><div class="wrap">Charbel Khoueiry &middot; American University of Beirut &middot; VIP 301A, Fall 2026</div></footer>
+<footer><div class="wrap">Charbel Khoueiry &middot; American University of Beirut &middot; Fall 2026</div></footer>
 </body>
 </html>
