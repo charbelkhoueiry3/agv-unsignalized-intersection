@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learning-Based Decision-Making for an AGV at Unsignalized Intersections</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body)"></script>
 <style>
   :root { --ink:#1d1d1f; --muted:#5f6368; --line:#e3e3e3; --accent:#b3261e; --bg:#fafafa; }
   * { box-sizing:border-box; }
@@ -43,6 +46,11 @@
   ul { padding-left:20px; }
   footer { color:var(--muted); font-size:.85rem; padding:32px 0 48px; }
   code { background:#f1f1f1; padding:1px 5px; border-radius:4px; font-size:.88em; }
+  .eq { margin:10px 0; overflow-x:auto; }
+  .tag { display:inline-block; font-size:.75rem; padding:1px 8px; border-radius:10px; border:1px solid var(--line); margin-left:6px; white-space:nowrap; }
+  .t1 { background:#e6f0fa; } .t2 { background:#f5f5f5; } .t3 { background:#fff4e0; } .t4 { color:var(--muted); }
+  .back { font-size:.9rem; }
+  table.txt td, table.txt th { text-align:left; }
 </style>
 </head>
 <body>
@@ -51,70 +59,95 @@
   <h1>Learning-Based Decision-Making for an Autonomous Ground Vehicle at Unsignalized Intersections</h1>
   <p class="sub">Charbel Khoueiry &middot; American University of Beirut &middot; Advisor: Dr. Naseem Daher &middot; Fall 2026</p>
   <div class="links">
-    <a class="primary" href="assets/report.pdf">Final report (PDF)</a>
+    <a class="primary" href="assets/report.pdf">Report (PDF)</a>
+    <a href="assets/slides.pdf">Slides (PDF)</a>
+    <a href="videos.html">Videos</a>
     <a href="https://github.com/charbelkhoueiry3/agv-unsignalized-intersection">Code (GitHub)</a>
   </div>
 </div></header>
 
 <nav><div class="wrap">
-  <a href="#problem">Problem</a><a href="#approach">Approach</a><a href="#highway">Phase 1: highway-env</a>
-  <a href="#sumo">Phase 2: SUMO</a><a href="#results">Results</a><a href="#videos">Videos</a><a href="#next">Next steps</a><a href="#contact">Contact</a>
+  <a href="#problem">Problem</a><a href="#phase1">Phase 1: Deterministic</a><a href="#phase2">Phase 2: DQN</a><a href="#phase3">Phase 3: PPO</a>
+  <a href="#results">Results</a><a href="#videos">Videos</a><a href="#next">Limitations</a><a href="#contact">Contact</a>
 </div></nav>
 
 <main class="wrap">
 
 <section id="problem">
   <h2>Problem</h2>
-  <p>Many intersections on Lebanese roads have no traffic lights and no clear priority. An autonomous vehicle
-  must decide when to <b>go</b>, <b>wait</b>, or <b>creep forward</b>, without knowing what the other drivers
-  intend. Going too early causes crashes; waiting too long blocks the vehicle forever.</p>
-</section>
-
-<section id="approach">
-  <h2>Approach</h2>
-  <p>The work follows how the literature evolved:</p>
+  <p>At an unsignalized intersection, a vehicle must decide when to <b>stop</b>, <b>creep</b> or <b>go</b> without knowing what
+  other drivers intend. Going too early causes crashes; waiting too long freezes the vehicle.</p>
+  <p>The intentions are hidden, so the problem is a <b>POMDP</b> \((\mathcal{S}, \mathcal{A}, T, R, \Omega, O, \gamma)\). Solving it exactly is
+  PSPACE-hard. The work follows three phases:</p>
   <div class="steps">
-    <div class="step"><b>1. Deterministic rules</b><span>Gap-acceptance rules. Rigid; freeze in dense traffic.</span></div>
-    <div class="step"><b>2. POMDPs</b><span>Belief over hidden intentions. Exact solution is PSPACE-hard: intractable with many vehicles.</span></div>
-    <div class="step"><b>3. Deep RL</b><span>Learn a policy from observations by trial and error in simulation.</span></div>
+    <div class="step"><b>Phase 1: Deterministic</b><span>Fixed gap-acceptance rules, in SUMO</span></div>
+    <div class="step"><b>Phase 2: DQN</b><span>In highway-env, then in SUMO</span></div>
+    <div class="step"><b>Phase 3: PPO</b><span>With ego-attention and safe RL, in SUMO</span></div>
   </div>
-  <p>Deep RL was applied in two simulators: <b>DQN</b> in highway-env, then <b>DQN and PPO</b> in SUMO.</p>
 </section>
 
-<section id="highway">
-  <h2>Phase 1: DQN in highway-env</h2>
-  <figure><img src="assets/hw_frames.png" alt="highway-env intersection">
-    <figcaption>highway-env intersection. The ego vehicle (green) turns left across traffic (blue).</figcaption></figure>
-  <ul>
-    <li>4 DQN agents (default, TTC, progress, TTC + progress rewards), 141M steps each.</li>
-    <li>Fixed test of 500 episodes: best agent cut crashes from 43% (always-go) to 19%.</li>
-    <li>A rule-based safety shield halved crashes; a failure diagnosis found 81% of failures were the ego's fault.</li>
-    <li>In dense traffic the advantage disappeared, and the simulator's traffic model limited progress.</li>
-  </ul>
-  <figure><img src="assets/hw_curves.png" alt="highway-env learning curves">
-    <figcaption>Learning curves of the 4 DQN agents. Diamonds: formal 500-episode tests.</figcaption></figure>
-</section>
-
-<section id="sumo">
-  <h2>Phase 2: SUMO</h2>
+<section id="phase1">
+  <h2>Phase 1: Deterministic rules</h2>
   <div class="grid2">
-    <figure><img src="assets/sumo_gui.png" alt="SUMO intersection">
-      <figcaption>SUMO intersection. Ego (red) turns left across the priority road. Cars blue, trucks gray, buses purple, motorcycles orange.</figcaption></figure>
     <div>
-      <h3>Environment</h3>
-      <ul>
-        <li>Dense, mixed traffic: cars, motorcycles, trucks, buses.</li>
-        <li>Informal drivers: some ignore right of way.</li>
-        <li>Trained across densities from light to very dense.</li>
-        <li>5 speeds: stop, creep, slow, medium, fast. 5 Hz, 30 s.</li>
-      </ul>
-      <h3>Agents</h3>
-      <ul>
-        <li>DQN (Double + Dueling)</li>
-        <li>PPO</li>
-        <li>PPO + ego-attention</li>
-        <li>PPO + attention + Lagrangian safety</li>
-      </ul>
+      <p><b>Gap acceptance</b> (inspired by Boss, Urmson et al. 2008): go if the junction is empty and every approaching car satisfies, for 1 s,</p>
+      <div class="eq">\[ T_{\text{arrival}} > T_{\text{cross}} + T_{\text{delay}} + T_{\text{safety}} \]</div>
+      <p>with \(T_{\text{arrival}} = d/v\), \(T_{\text{delay}} = 0.5\) s and \(T_{\text{safety}} = 1\) s.</p>
+    </div>
+    <figure><img src="assets/sumo_rule.png" alt="SUMO intersection with the gap acceptance quantities">
+      <figcaption>SUMO intersection. The ego vehicle (red) turns left.</figcaption></figure>
+  </div>
+  <h3>Methods &middot; crash / arrived / timeout (%)</h3>
+  <div style="overflow-x:auto"><table>
+<thead><tr><th>Method</th><th>Light</th><th>Normal</th><th>Dense</th><th>Average</th></tr></thead>
+<tbody>
+<tr><td>A. Gap acceptance</td><td>0 / 28 / 72</td><td>0 / 2 / 98</td><td>0 / 0 / 100</td><td>0 / 10 / 90</td></tr>
+<tr><td>B. Empty junction</td><td>13 / 84 / 3</td><td>15.5 / 49.5 / 35</td><td>5.5 / 15.5 / 79</td><td>11.3 / 49.7 / 39</td></tr>
+<tr><td>C. Collision prediction</td><td>16 / 81 / 3</td><td>20.5 / 62 / 17.5</td><td>13 / 37 / 50</td><td>16.5 / 60 / 23.5</td></tr>
+</tbody></table></div>
+  <ul>
+    <li><b>B:</b> go when the junction is empty (method A without its safety margin or 1 s hold).</li>
+    <li><b>C:</b> go when the predicted distance to every car stays at least 2 m, with the other cars at constant velocity.</li>
+    <li>The rules freeze less only by crashing more. In dense traffic, all of them time out in at least half of the episodes.</li>
+  </ul>
+</section>
+
+<section id="phase2">
+  <h2>Phase 2: DQN</h2>
+  <p>A network \(Q_\theta\) estimates the value of each target speed. It is trained toward a target from a delayed copy \(Q_{\bar\theta}\):</p>
+  <div class="eq">\[ y = r + \gamma \max_{a'} Q_{\bar\theta}(o', a'), \qquad L(\theta) = \mathbb{E}\big[\, \ell\big(y - Q_\theta(o,a)\big) \big] \]</div>
+  <h3>highway-env</h3>
+  <div class="grid2">
+    <figure><img src="assets/hw_curves.png" alt="highway-env learning curves"><figcaption>Learning curves of 4 DQN agents. Diamonds: formal 500-episode tests.</figcaption></figure>
+    <ul>
+      <li>4 reward designs (default, TTC, progress, both), 141M steps each.</li>
+      <li>Best agent (default): crashes fell from 43% (always-go) to 19%, with 60% arrivals and 21% timeouts.</li>
+      <li>Stress test with 2.3&times; more vehicles: 75% crashes, same as always-go.</li>
+    </ul>
+  </div>
+  <h3>SUMO</h3>
+  <ul>
+    <li>Mixed traffic (cars, motorcycles, trucks, buses); some drivers ignore right of way; trained from light to dense traffic.</li>
+    <li>Double + Dueling DQN with 4 stacked observations, 38M steps: <b>14.3%</b> crashes, <b>80.5%</b> arrivals on average.</li>
+  </ul>
+</section>
+
+<section id="phase3">
+  <h2>Phase 3: PPO</h2>
+  <p>PPO learns the policy directly and limits each update:</p>
+  <div class="eq">\[ L^{\text{CLIP}}(\theta) = \mathbb{E}\big[ \min\big( \rho_t \hat{A}_t,\ \text{clip}(\rho_t, 1-\varepsilon, 1+\varepsilon)\, \hat{A}_t \big) \big] \]</div>
+  <div class="grid2">
+    <div>
+      <h3>Ego-attention</h3>
+      <p>The ego vehicle weights each other vehicle by its importance:</p>
+      <div class="eq">\[ w_i = \text{softmax}_i\big( q^\top k_i / \sqrt{d} \big) \]</div>
+      <figure><img src="assets/sumo_attention_annotated.png" alt="attention weights on the SUMO scene"><figcaption>Attention weights in a test episode: three vehicles receive 98%.</figcaption></figure>
+    </div>
+    <div>
+      <h3>Safe RL</h3>
+      <p>A Lagrangian multiplier \(\lambda\) raises the crash penalty while crashes exceed 5%:</p>
+      <div class="eq">\[ \lambda \leftarrow \text{clip}\big(\lambda + 0.5\,(\hat J_c - 0.05),\, 0,\, 50\big) \]</div>
+      <figure><img src="assets/lambda.png" alt="Lagrangian oscillation"><figcaption>\(\lambda\) oscillates between freezing and crashing: no convergence.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -122,54 +155,42 @@
 <section id="results">
   <h2>Results</h2>
   <div class="kpi">
-    <div><strong>2.5%</strong><span>crash rate, PPO + attention</span></div>
+    <div><strong>2.5%</strong><span>crashes, PPO + attention</span></div>
     <div><strong>91.3%</strong><span>arrivals, PPO + attention</span></div>
-    <div><strong>36.3%</strong><span>crash rate, always-go baseline</span></div>
+    <div><strong>36.3%</strong><span>crashes, always-go baseline</span></div>
   </div>
-  <h3>Formal test: 200 fixed episodes per traffic level &middot; crash / arrived / timeout (%)</h3>
+  <h3>SUMO, 200 fixed episodes per traffic level &middot; crash / arrived / timeout (%)</h3>
   <div style="overflow-x:auto"><table>
-    <thead><tr><th>Policy</th><th>Light traffic</th><th>Normal traffic</th><th>Dense traffic</th><th>Average</th></tr></thead>
-    <tbody>
-      <tr><td>Always-go</td><td>20.5 / 79.5 / 0</td><td>43 / 57 / 0</td><td>45.5 / 54.5 / 0</td><td>36.3 / 63.7 / 0</td></tr>
-      <tr><td>Cautious rule</td><td>0 / 29 / 71</td><td>4 / 3.5 / 92.5</td><td>4.5 / 0.5 / 95</td><td>2.8 / 11 / 86.2</td></tr>
-      <tr><td>DQN (Double + Dueling)</td><td>12.5 / 87 / 0.5</td><td>17 / 78 / 5</td><td>13.5 / 76.5 / 10</td><td>14.3 / 80.5 / 5.2</td></tr>
-      <tr><td>PPO</td><td>17.5 / 81.5 / 1</td><td>21.5 / 72 / 6.5</td><td>20 / 71 / 9</td><td>19.7 / 74.8 / 5.5</td></tr>
-      <tr class="best"><td>PPO + attention</td><td>2.5 / 97 / 0.5</td><td>4 / 88 / 8</td><td>1 / 89 / 10</td><td>2.5 / 91.3 / 6.2</td></tr>
-      <tr><td>PPO + attention + safe</td><td>8.5 / 57 / 34.5</td><td>9 / 32 / 59</td><td>7 / 30.5 / 62.5</td><td>8.2 / 39.8 / 52</td></tr>
-    </tbody>
-  </table></div>
-  <figure><img src="assets/sumo_curves.png" alt="SUMO training curves">
-    <figcaption>Training curves of the 4 SUMO agents.</figcaption></figure>
-  <div class="grid2">
-    <figure><img src="assets/sumo_attention.png" alt="attention weights">
-      <figcaption>Attention: just before the junction, 98% of the attention goes to 3 vehicles.</figcaption></figure>
-    <figure><img src="assets/lambda.png" alt="Lagrangian oscillation">
-      <figcaption>Safe RL: the multiplier &lambda; oscillates between freezing and crashing.</figcaption></figure>
-  </div>
+<thead><tr><th>Method</th><th>Steps</th><th>Light</th><th>Normal</th><th>Dense</th><th>Average</th></tr></thead>
+<tbody>
+<tr><td>Always-go (baseline)</td><td>&ndash;</td><td>20.5 / 79.5 / 0</td><td>43 / 57 / 0</td><td>45.5 / 54.5 / 0</td><td>36.3 / 63.7 / 0</td></tr>
+<tr><td>A. Gap acceptance</td><td>&ndash;</td><td>0 / 28 / 72</td><td>0 / 2 / 98</td><td>0 / 0 / 100</td><td>0 / 10 / 90</td></tr>
+<tr><td>B. Empty junction</td><td>&ndash;</td><td>13 / 84 / 3</td><td>15.5 / 49.5 / 35</td><td>5.5 / 15.5 / 79</td><td>11.3 / 49.7 / 39</td></tr>
+<tr><td>C. Collision prediction</td><td>&ndash;</td><td>16 / 81 / 3</td><td>20.5 / 62 / 17.5</td><td>13 / 37 / 50</td><td>16.5 / 60 / 23.5</td></tr>
+<tr><td>DQN</td><td>38M</td><td>12.5 / 87 / 0.5</td><td>17 / 78 / 5</td><td>13.5 / 76.5 / 10</td><td>14.3 / 80.5 / 5.2</td></tr>
+<tr><td>PPO</td><td>148M</td><td>17.5 / 81.5 / 1</td><td>21.5 / 72 / 6.5</td><td>20 / 71 / 9</td><td>19.7 / 74.8 / 5.5</td></tr>
+<tr class="best"><td>PPO + attention</td><td>67M</td><td>2.5 / 97 / 0.5</td><td>4 / 88 / 8</td><td>1 / 89 / 10</td><td>2.5 / 91.3 / 6.2</td></tr>
+<tr><td>PPO + attention + safe RL</td><td>44M</td><td>8.5 / 57 / 34.5</td><td>9 / 32 / 59</td><td>7 / 30.5 / 62.5</td><td>8.2 / 39.8 / 52</td></tr>
+</tbody></table></div>
+  <figure><img src="assets/sumo_curves.png" alt="SUMO training curves"><figcaption>Training curves of the 4 SUMO agents.</figcaption></figure>
 </section>
 
 <section id="videos">
   <h2>Videos</h2>
-  <h3>SUMO: PPO + attention</h3>
-  <figure><video src="assets/sumo_attention_yield.mp4" controls loop muted playsinline></video>
-    <figcaption>The ego vehicle (red) stops for crossing trucks, waits, then turns left. Real time. In many other test episodes
-    it slows without stopping and passes close to other cars, partly relying on them to brake (see report, Limitations).</figcaption></figure>
-  <h3>highway-env: DQN test episodes</h3>
-  <div class="grid">
-    <figure><video src="assets/hw_arrived.mp4" controls loop muted playsinline></video><figcaption>Arrived</figcaption></figure>
-    <figure><video src="assets/hw_crash.mp4" controls loop muted playsinline></video><figcaption>Crash</figcaption></figure>
-    <figure><video src="assets/hw_timeout.mp4" controls loop muted playsinline></video><figcaption>Timeout (frozen)</figcaption></figure>
-  </div>
+  <p>Every method, with one episode for each outcome (arrived, crash, timeout) and how often it occurs.</p>
+  <div class="links"><a class="primary" href="videos.html">Open the video gallery</a></div>
 </section>
 
 <section id="next">
-  <h2>Next steps</h2>
-  <ul>
-    <li><b>Occlusion and creeping:</b> buildings that hide vehicles, so creeping becomes a way to see.</li>
-    <li><b>Memory:</b> recurrent PPO (LSTM).</li>
-    <li><b>Safe RL, revisited:</b> slower multiplier updates or an action filter.</li>
-    <li><b>RL + MPC:</b> RL decides when to go; MPC drives with safety constraints.</li>
-  </ul>
+  <h2>Limitations and proposed solutions</h2>
+  <div style="overflow-x:auto"><table class="txt">
+<thead><tr><th>Limitation (by priority)</th><th>Proposed solution</th></tr></thead>
+<tbody>
+<tr><td><b>Assertive driving:</b> the best agent fully stops in only 10&ndash;14% of its arrivals</td><td>Courtesy penalty; RL + MPC with safety constraints</td></tr>
+<tr><td><b>One training run per agent</b></td><td>Several seeds, mean &plusmn; standard deviation</td></tr>
+<tr><td><b>Unequal comparison:</b> 38M to 148M steps, attention only with PPO</td><td>Equal steps, DQN + attention</td></tr>
+<tr><td><b>Simulation only:</b> perfect sensing, no occlusion</td><td>Sensor noise, occlusion with creeping, then a real AGV</td></tr>
+</tbody></table></div>
 </section>
 
 <section id="contact">

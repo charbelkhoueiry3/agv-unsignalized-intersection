@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video gallery: Learning-Based Decision-Making for an AGV at Unsignalized Intersections</title>
+
+<style>
+  :root { --ink:#1d1d1f; --muted:#5f6368; --line:#e3e3e3; --accent:#b3261e; --bg:#fafafa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:#fff; line-height:1.6; }
+  header { border-bottom:1px solid var(--line); background:var(--bg); }
+  .wrap { max-width:960px; margin:0 auto; padding:0 24px; }
+  header .wrap { padding-top:48px; padding-bottom:32px; }
+  h1 { font-size:2rem; line-height:1.25; margin:0 0 8px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .links a { display:inline-block; margin:0 8px 8px 0; padding:8px 14px; border:1px solid var(--ink); border-radius:6px; color:var(--ink); text-decoration:none; font-size:.9rem; }
+  .links a.primary { background:var(--ink); color:#fff; }
+  nav { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--line); z-index:2; }
+  nav .wrap { display:flex; gap:20px; overflow-x:auto; padding-top:10px; padding-bottom:10px; font-size:.9rem; }
+  nav a { color:var(--muted); text-decoration:none; white-space:nowrap; }
+  nav a:hover { color:var(--ink); }
+  section { padding:40px 0; border-bottom:1px solid var(--line); }
+  h2 { font-size:1.35rem; margin:0 0 16px; }
+  h3 { font-size:1.05rem; margin:24px 0 8px; }
+  figure { margin:20px 0; }
+  figure img, figure video { width:100%; border:1px solid var(--line); border-radius:6px; display:block; }
+  figcaption { color:var(--muted); font-size:.85rem; margin-top:6px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px; align-items:start; }
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .step { border:1px solid var(--line); border-radius:6px; padding:14px; }
+  .step b { display:block; margin-bottom:4px; }
+  .step span { color:var(--muted); font-size:.9rem; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; font-variant-numeric:tabular-nums; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  thead th { border-bottom:2px solid var(--ink); }
+  tr.best td { font-weight:600; background:#f3f8f3; }
+  .kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin:8px 0 4px; }
+  .kpi div { border:1px solid var(--line); border-radius:6px; padding:12px 14px; }
+  .kpi strong { display:block; font-size:1.5rem; }
+  .kpi span { color:var(--muted); font-size:.85rem; }
+  ul { padding-left:20px; }
+  footer { color:var(--muted); font-size:.85rem; padding:32px 0 48px; }
+  code { background:#f1f1f1; padding:1px 5px; border-radius:4px; font-size:.88em; }
+  .eq { margin:10px 0; overflow-x:auto; }
+  .tag { display:inline-block; font-size:.75rem; padding:1px 8px; border-radius:10px; border:1px solid var(--line); margin-left:6px; white-space:nowrap; }
+  .t1 { background:#e6f0fa; } .t2 { background:#f5f5f5; } .t3 { background:#fff4e0; } .t4 { color:var(--muted); }
+  .back { font-size:.9rem; }
+  table.txt td, table.txt th { text-align:left; }
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <p class="back"><a href="index.html">&larr; Project page</a></p>
+  <h1>Video gallery</h1>
+  <p class="sub">One test episode per outcome, for each method. The ego vehicle is red in SUMO and green in highway-env.</p>
+</div></header>
+<nav><div class="wrap"><a href="#freq">Frequencies</a><a href="#A">A. Gap acceptance</a><a href="#B">B. Empty junction</a><a href="#C">C. Collision prediction</a><a href="#dqn">DQN</a><a href="#ppo">PPO</a><a href="#ppo_att">PPO + attention</a><a href="#ppo_att_safe">PPO + attention + safe RL</a><a href="#hw">highway-env</a></div></nav>
+<main class="wrap">
+<section id="freq">
+  <h2>How often each outcome occurs</h2>
+  <div style="overflow-x:auto"><table>
+<thead><tr><th>Method</th><th>Arrived</th><th>Crash</th><th>Timeout</th></tr></thead>
+<tbody>
+<tr><td><a href="#A">Phase 1 &middot; A. Gap acceptance</a></td><td>2%<span class="tag t3">Rare</span></td><td>0%<span class="tag t4">Never</span></td><td>98%<span class="tag t1">Most common</span></td></tr>
+<tr><td><a href="#B">Phase 1 &middot; B. Empty junction</a></td><td>49.5%<span class="tag t1">Most common</span></td><td>15.5%<span class="tag t2">Occasional</span></td><td>35%<span class="tag t2">Occasional</span></td></tr>
+<tr><td><a href="#C">Phase 1 &middot; C. Collision prediction</a></td><td>62%<span class="tag t1">Most common</span></td><td>20.5%<span class="tag t2">Occasional</span></td><td>17.5%<span class="tag t2">Occasional</span></td></tr>
+<tr><td><a href="#dqn">Phase 2 &middot; DQN</a></td><td>78%<span class="tag t1">Most common</span></td><td>17%<span class="tag t2">Occasional</span></td><td>5%<span class="tag t3">Rare</span></td></tr>
+<tr><td><a href="#ppo">Phase 3 &middot; PPO</a></td><td>72%<span class="tag t1">Most common</span></td><td>21.5%<span class="tag t2">Occasional</span></td><td>6.5%<span class="tag t3">Rare</span></td></tr>
+<tr><td><a href="#ppo_att">Phase 3 &middot; PPO + attention</a></td><td>88%<span class="tag t1">Most common</span></td><td>4%<span class="tag t3">Rare</span></td><td>8%<span class="tag t3">Rare</span></td></tr>
+<tr><td><a href="#ppo_att_safe">Phase 3 &middot; PPO + attention + safe RL</a></td><td>32%<span class="tag t2">Occasional</span></td><td>9%<span class="tag t3">Rare</span></td><td>59%<span class="tag t1">Most common</span></td></tr>
+</tbody></table></div>
+  <p class="sub" style="margin-top:12px">SUMO, normal traffic, 200 test episodes per method. Rare: below 10%. Each video is the episode of median duration for its outcome
+  (for timeouts, which all last 30 s, the first one), so videos show how an outcome looks, not how often it happens.</p>
+</section>
+<section id="A">
+  <h2>Phase 1 &middot; A. Gap acceptance</h2>
+  <div class="grid">
+    <figure><video src="assets/videos/A_arrived.mp4" poster="assets/videos/A_arrived.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Arrived</b>: 2% of episodes<span class="tag t3">Rare</span><br>Episode 30066</figcaption></figure>
+    <figure><video src="assets/videos/A_timeout.mp4" poster="assets/videos/A_timeout.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Timeout</b>: 98% of episodes<span class="tag t1">Most common</span><br>Episode 30000</figcaption></figure>
+  </div>
+  <p class="sub">Crash: never occurred in 200 episodes.</p>
+</section>
+<section id="B">
+  <h2>Phase 1 &middot; B. Empty junction</h2>
+  <div class="grid">
+    <figure><video src="assets/videos/B_arrived.mp4" poster="assets/videos/B_arrived.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Arrived</b>: 49.5% of episodes<span class="tag t1">Most common</span><br>Episode 30073</figcaption></figure>
+    <figure><video src="assets/videos/B_crash.mp4" poster="assets/videos/B_crash.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Crash</b>: 15.5% of episodes<span class="tag t2">Occasional</span><br>Episode 30198</figcaption></figure>
+    <figure><video src="assets/videos/B_timeout.mp4" poster="assets/videos/B_timeout.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Timeout</b>: 35% of episodes<span class="tag t2">Occasional</span><br>Episode 30006</figcaption></figure>
+  </div>
+</section>
+<section id="C">
+  <h2>Phase 1 &middot; C. Collision prediction</h2>
+  <div class="grid">
+    <figure><video src="assets/videos/C_arrived.mp4" poster="assets/videos/C_arrived.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Arrived</b>: 62% of episodes<span class="tag t1">Most common</span><br>Episode 30073</figcaption></figure>
+    <figure><video src="assets/videos/C_crash.mp4" poster="assets/videos/C_crash.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Crash</b>: 20.5% of episodes<span class="tag t2">Occasional</span><br>Episode 30008</figcaption></figure>
+    <figure><video src="assets/videos/C_timeout.mp4" poster="assets/videos/C_timeout.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Timeout</b>: 17.5% of episodes<span class="tag t2">Occasional</span><br>Episode 30006</figcaption></figure>
+  </div>
+</section>
+<section id="dqn">
+  <h2>Phase 2 &middot; DQN</h2>
+  <div class="grid">
+    <figure><video src="assets/videos/dqn_arrived.mp4" poster="assets/videos/dqn_arrived.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Arrived</b>: 78% of episodes<span class="tag t1">Most common</span><br>Episode 30067</figcaption></figure>
+    <figure><video src="assets/videos/dqn_crash.mp4" poster="assets/videos/dqn_crash.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Crash</b>: 17% of episodes<span class="tag t2">Occasional</span><br>Episode 30178</figcaption></figure>
+    <figure><video src="assets/videos/dqn_timeout.mp4" poster="assets/videos/dqn_timeout.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Timeout</b>: 5% of episodes<span class="tag t3">Rare</span><br>Episode 30006</figcaption></figure>
+  </div>
+</section>
+<section id="ppo">
+  <h2>Phase 3 &middot; PPO</h2>
+  <div class="grid">
+    <figure><video src="assets/videos/ppo_arrived.mp4" poster="assets/videos/ppo_arrived.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Arrived</b>: 72% of episodes<span class="tag t1">Most common</span><br>Episode 30090</figcaption></figure>
+    <figure><video src="assets/videos/ppo_crash.mp4" poster="assets/videos/ppo_crash.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Crash</b>: 21.5% of episodes<span class="tag t2">Occasional</span><br>Episode 30097</figcaption></figure>
+    <figure><video src="assets/videos/ppo_timeout.mp4" poster="assets/videos/ppo_timeout.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Timeout</b>: 6.5% of episodes<span class="tag t3">Rare</span><br>Episode 30006</figcaption></figure>
+  </div>
+</section>
+<section id="ppo_att">
+  <h2>Phase 3 &middot; PPO + attention</h2>
+  <div class="grid">
+    <figure><video src="assets/videos/ppo_att_arrived.mp4" poster="assets/videos/ppo_att_arrived.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Arrived</b>: 88% of episodes<span class="tag t1">Most common</span><br>Episode 30074</figcaption></figure>
+    <figure><video src="assets/videos/ppo_att_crash.mp4" poster="assets/videos/ppo_att_crash.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Crash</b>: 4% of episodes<span class="tag t3">Rare</span><br>Episode 30033</figcaption></figure>
+    <figure><video src="assets/videos/ppo_att_timeout.mp4" poster="assets/videos/ppo_att_timeout.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Timeout</b>: 8% of episodes<span class="tag t3">Rare</span><br>Episode 30006</figcaption></figure>
+    <figure><video src="assets/videos/ppo_att_yield.mp4" poster="assets/videos/ppo_att_yield.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Arrived, yielding</b>: light traffic<br>Episode 30076, chosen to show a full stop for crossing trucks (a full stop occurs in only 10&ndash;14% of arrivals)</figcaption></figure>
+  </div>
+</section>
+<section id="ppo_att_safe">
+  <h2>Phase 3 &middot; PPO + attention + safe RL</h2>
+  <div class="grid">
+    <figure><video src="assets/videos/ppo_att_safe_arrived.mp4" poster="assets/videos/ppo_att_safe_arrived.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Arrived</b>: 32% of episodes<span class="tag t2">Occasional</span><br>Episode 30055</figcaption></figure>
+    <figure><video src="assets/videos/ppo_att_safe_crash.mp4" poster="assets/videos/ppo_att_safe_crash.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Crash</b>: 9% of episodes<span class="tag t3">Rare</span><br>Episode 30002</figcaption></figure>
+    <figure><video src="assets/videos/ppo_att_safe_timeout.mp4" poster="assets/videos/ppo_att_safe_timeout.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Timeout</b>: 59% of episodes<span class="tag t1">Most common</span><br>Episode 30000</figcaption></figure>
+  </div>
+</section>
+<section id="hw">
+  <h2>Phase 2 &middot; DQN in highway-env (default reward)</h2>
+  <div class="grid">
+    <figure><video src="assets/videos/hw_dqn_arrived.mp4" poster="assets/videos/hw_dqn_arrived.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Arrived</b>: 60% of episodes<span class="tag t1">Most common</span></figcaption></figure>
+    <figure><video src="assets/videos/hw_dqn_crash.mp4" poster="assets/videos/hw_dqn_crash.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Crash</b>: 19% of episodes<span class="tag t2">Occasional</span></figcaption></figure>
+    <figure><video src="assets/videos/hw_dqn_timeout.mp4" poster="assets/videos/hw_dqn_timeout.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Timeout</b>: 21% of episodes<span class="tag t2">Occasional</span></figcaption></figure>
+  </div>
+  <p class="sub">Percentages: final 500-episode test, 13 s limit. The videos come from an earlier checkpoint of the same agent.</p>
+</section>
+</main>
+
+<footer><div class="wrap">Charbel Khoueiry &middot; American University of Beirut &middot; Fall 2026</div></footer>
+</body>
+</html>
