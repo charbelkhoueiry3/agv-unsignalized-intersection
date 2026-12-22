@@ -7,9 +7,7 @@
 
 <style>
   :root { --ink:#1d1d1f; --muted:#5f6368; --line:#e3e3e3; --accent:#b3261e; --bg:#fafafa; }
-  html { scroll-behavior:smooth; }
   section { scroll-margin-top:44px; }   /* keep titles clear of the sticky menu */
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:#fff; line-height:1.6; }
   header { border-bottom:1px solid var(--line); background:var(--bg); }
@@ -148,5 +146,25 @@
 </main>
 
 <footer><div class="wrap">Charbel Khoueiry &middot; American University of Beirut &middot; Fall 2026</div></footer>
+<script>
+/* smooth scrolling for menu links: 600 ms, eased (same as charbelkhoueiry3.github.io) */
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    var id=a.getAttribute('href'), t=document.querySelector(id); if(!t) return;
+    e.preventDefault();
+    var nav=document.querySelector('nav').offsetHeight, start=window.scrollY,
+        end=Math.max(0,t.getBoundingClientRect().top+start-nav), d=end-start, t0=null, dur=600, stop=false;
+    ['wheel','touchstart'].forEach(function(n){ window.addEventListener(n,function(){stop=true;},{passive:true,once:true}); });
+    function step(ts){
+      if(stop) return;
+      if(t0===null) t0=ts;
+      var k=Math.min(1,(ts-t0)/dur), s=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+      window.scrollTo(0,start+d*s);
+      if(k<1) requestAnimationFrame(step); else history.replaceState(null,'',id);
+    }
+    requestAnimationFrame(step);
+  });
+});
+</script>
 </body>
 </html>
