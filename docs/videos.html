@@ -59,11 +59,11 @@
   <h1>Video gallery</h1>
   <p class="sub">One test episode per outcome, for each method. The ego vehicle is red in SUMO and green in highway-env.</p>
 </div></header>
-<nav><div class="wrap"><a href="#freq">Frequencies</a><a href="#A">A. Gap acceptance</a><a href="#B">B. Empty junction</a><a href="#C">C. Collision prediction</a><a href="#dqn">DQN</a><a href="#ppo">PPO</a><a href="#ppo_att">PPO + attention</a><a href="#ppo_att_safe">PPO + attention + safe RL</a><a href="#hw">highway-env</a></div></nav>
+<nav><div class="wrap"><a href="#freq">Frequencies</a><a href="#A">A. Gap acceptance</a><a href="#B">B. Empty junction</a><a href="#C">C. Collision prediction</a><a href="#dqn">DQN</a><a href="#ppo">PPO</a><a href="#ppo_att">PPO + attention</a><a href="#dense">Dense traffic</a><a href="#ppo_att_safe">PPO + attention + safe RL</a><a href="#hw">highway-env</a></div></nav>
 <main class="wrap">
 <section id="freq">
   <h2>How often each outcome occurs: normal traffic</h2>
-  <p><b>Traffic levels</b> (all roads combined): <b>light</b> about 23 vehicles per minute, <b>normal</b> about 38, <b>dense</b> about 60. All SUMO videos below use normal traffic, except one labeled light.</p>
+  <p><b>Traffic levels</b> (all roads combined): <b>light</b> about 23 vehicles per minute, <b>normal</b> about 38, <b>dense</b> about 60. The SUMO videos use normal traffic unless labeled light or dense.</p>
   <div style="overflow-x:auto"><table>
 <thead><tr><th>Method</th><th>Arrived</th><th>Crash</th><th>Timeout</th></tr></thead>
 <tbody>
@@ -126,6 +126,16 @@
     <figure><video src="assets/videos/ppo_att_crash.mp4" poster="assets/videos/ppo_att_crash.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Crash</b>: 4% of episodes<span class="tag t3">Rare</span><br><b>Normal traffic</b>, episode 30033</figcaption></figure>
     <figure><video src="assets/videos/ppo_att_timeout.mp4" poster="assets/videos/ppo_att_timeout.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Timeout</b>: 8% of episodes<span class="tag t3">Rare</span><br><b>Normal traffic</b>, episode 30006</figcaption></figure>
     <figure><video src="assets/videos/ppo_att_yield.mp4" poster="assets/videos/ppo_att_yield.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Arrived, yielding</b><br><b>Light traffic</b>, episode 30076, chosen to show a full stop for crossing trucks (a full stop occurs in only 10&ndash;14% of arrivals)</figcaption></figure>
+  </div>
+</section>
+<section id="dense">
+  <h2>Phase 3 &middot; PPO + attention in dense traffic</h2>
+  <p>About 60 vehicles per minute, 200 test episodes: 89% arrived, 1% crash, 10% timeout.</p>
+  <div class="grid">
+    <figure><video src="assets/videos/ppo_att_dense_yield.mp4" poster="assets/videos/ppo_att_dense_yield.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Arrived, yielding</b><br><b>Dense traffic</b>, episode 30079<br>Stops, lets crossing vehicles pass, creeps forward, then turns. Chosen to show yielding: a full stop occurs in 10% of dense arrivals</figcaption></figure>
+    <figure><video src="assets/videos/ppo_att_dense_arrived.mp4" poster="assets/videos/ppo_att_dense_arrived.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Arrived, typical</b>: 89% of episodes<span class="tag t1">Most common</span><br><b>Dense traffic</b>, episode 30066 (median duration)</figcaption></figure>
+    <figure><video src="assets/videos/ppo_att_dense_crash.mp4" poster="assets/videos/ppo_att_dense_crash.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Crash</b>: 1% of episodes<span class="tag t3">Rare</span><br><b>Dense traffic</b>, episode 30017</figcaption></figure>
+    <figure><video src="assets/videos/ppo_att_dense_timeout.mp4" poster="assets/videos/ppo_att_dense_timeout.jpg" preload="none" controls loop muted playsinline></video><figcaption><b>Timeout</b>: 10% of episodes<span class="tag t2">Occasional</span><br><b>Dense traffic</b>, episode 30010</figcaption></figure>
   </div>
 </section>
 <section id="ppo_att_safe">
